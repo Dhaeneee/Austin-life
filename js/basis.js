@@ -11,6 +11,8 @@ const { pad, isoDag, plusDag, maandagVan } = R;
 const vandaag = () => isoDag(new Date());
 const DAGEN = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
 const MAANDEN = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
+// ISO-weeknummer (maandag eerste dag, week 1 bevat de eerste donderdag), zoals in Belgische agenda's
+const weekNr = (iso) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7)); const w1 = new Date(d.getFullYear(), 0, 4); return 1 + Math.round(((d - w1) / 864e5 - 3 + ((w1.getDay() + 6) % 7)) / 7); };
 const langeDatum = (iso) => { const d = new Date(iso + "T12:00:00"); return DAGEN[d.getDay()] + " " + d.getDate() + " " + MAANDEN[d.getMonth()]; };
 const korteDatum = (iso) => { if (!iso) return ""; const d = new Date(String(iso).slice(0, 10) + "T12:00:00"); if (isNaN(d)) return ""; return d.getDate() + " " + MAANDEN[d.getMonth()].slice(0, 3); };
 const dagLabel = (iso) => { const v = vandaag(); return iso === v ? "vandaag" : iso === plusDag(v, 1) ? "morgen" : iso === plusDag(v, -1) ? "gisteren" : korteDatum(iso); };

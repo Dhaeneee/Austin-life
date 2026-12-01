@@ -3,7 +3,7 @@
 SCHERMEN.home = function () {
   const u = new Date().getHours(), groet = u < 6 ? "Goeienacht" : u < 12 ? "Goeiemorgen" : u < 18 ? "Goeiemiddag" : "Goeieavond";
   const naam = (dat("prof")?.naam || "").split(" ")[0], d = vandaag();
-  let h = kop(groet + (naam ? ", " + naam : ""), langeDatum(d).replace(/^./, (c) => c.toUpperCase())) + alerts();
+  let h = kop(groet + (naam ? ", " + naam : ""), langeDatum(d).replace(/^./, (c) => c.toUpperCase()) + " · week " + weekNr(d)) + alerts();
 
   // 1. agenda vandaag
   h += '<div class="card"><div class="ch"><h2>Agenda vandaag</h2><a href="#agenda">Week</a></div>' + agendaDagLijst(d, true) + "</div>";
@@ -25,14 +25,13 @@ SCHERMEN.home = function () {
     blok(["opdrachten", "offertes", "facturen", "klanten"], wa.length ? wa.slice(0, 4).map(werkAandachtRij).join("") + (wa.length > 4 ? '<p class="src">en nog ' + (wa.length - 4) + ' andere · <a href="#werk">bekijk alles</a></p>' : "") : "", "Geen klanten of opdrachten die nu aandacht vragen.") +
     actualiteit(["opdrachten", "offertes", "facturen"]) + "</div>";
 
-  // 5. training, herstel en gevoel
+  // 5. training en herstel (gevoelscheck staat enkel nog bij Sport)
   const pv = plan()[d], g = gezDag(d), vActs = acts().filter((a) => a.day === d), vEigen = dat("eigen", []).filter((e) => e.dag === d);
   h += '<div class="card"><div class="ch"><h2>Training</h2><a href="#sport">Sport</a></div>' +
     blok("plan", pv ? planEv(d, pv) : "", "Niets gepland vandaag in Legati.") +
     (vActs.length || vEigen.length ? '<div style="margin-top:10px">' + vActs.map(actEv).join("") + vEigen.map(eigenEv).join("") + "</div>" : "") +
     (Object.keys(g).length ? '<p class="sm mut" style="margin:12px 0 6px">Herstel vannacht <span class="tag t-a lbl">gemeten</span></p>' + herstelGrid(g) : st("garmin") === "ok" ? '<p class="src">Nog geen herstelgegevens van vannacht binnen.</p>' : "") +
     actualiteit(["plan", "garmin"], "Legati en Garmin") + "</div>";
-  h += gevoelKaart(true);
 
   // 6. beleggen compact
   h += '<div class="card"><div class="ch"><h2>Beleggen</h2><a href="#beleggen">Openen</a></div>' + beleggenKort() + "</div>";

@@ -51,7 +51,8 @@ await page.waitForSelector("h1"); await klaar(page);
 
 await stap("Vandaag: alle onderdelen laden onafhankelijk", async () => {
   const t = await tekst(page);
-  for (const s of ["Agenda vandaag", "Prioriteiten", "Taken vandaag", "Werk: aandacht", "Training", "Beleggen", "Hoe voel je je?"]) assert.ok(t.includes(s), "mist " + s);
+  for (const s of ["Agenda vandaag", "Prioriteiten", "Taken vandaag", "Werk: aandacht", "Training", "Beleggen"]) assert.ok(t.includes(s), "mist " + s);
+  assert.ok(/· week \d{1,2}/.test(t), "weeknummer bij de datum"); assert.ok(!t.includes("Hoe voel je je?"), "gevoelscheck niet meer op Vandaag");
   assert.ok(t.includes("nog niet gekoppeld"), "agenda: niet gekoppeld");
   assert.ok(t.includes("Duurloop") && t.includes("Ochtendloop"), "training gepland + gemeten");
   assert.ok(/€ 11\.250,00/.test(t), "Saxo-waarde");
