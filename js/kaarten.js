@@ -66,8 +66,10 @@ function spark(punten, kleur, eenheid, fmt) {
   const xy = punten.map((p, i) => p.v == null ? null : [8 + (i * (W - 16)) / (n - 1 || 1), 10 + (H - 26) * (1 - (p.v - lo) / sp)]);
   let d = "", pen = false; xy.forEach((q) => { if (!q) { pen = false; return; } d += (pen ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1); pen = true; });
   const last = [...xy].reverse().find(Boolean);
-  return '<svg class="spark" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Verloop"><path d="' + d + '" fill="none" stroke="' + kleur + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
-    (last ? '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="3.5" fill="' + kleur + '"/>' : "") +
+  const pts = xy.filter(Boolean), gid = "sg" + Math.random().toString(36).slice(2, 8);
+  const vlak = pts.length >= 2 && pts.length === xy.length ? '<path d="' + d + "L" + pts[pts.length - 1][0].toFixed(1) + " " + (H - 16) + "L" + pts[0][0].toFixed(1) + " " + (H - 16) + 'Z" fill="url(#' + gid + ')"/>' : "";
+  return '<svg class="spark" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Verloop"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + kleur + '" stop-opacity=".28"/><stop offset="1" stop-color="' + kleur + '" stop-opacity="0"/></linearGradient></defs>' + vlak + '<path d="' + d + '" fill="none" stroke="' + kleur + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    (last ? '<circle cx="' + last[0] + '" cy="' + last[1] + '" r="7" fill="' + kleur + '" opacity=".18"/><circle cx="' + last[0] + '" cy="' + last[1] + '" r="3.5" fill="' + kleur + '"/>' : "") +
     '<text x="8" y="' + (H - 2) + '" font-size="11" fill="var(--mut)">' + esc(korteDatum(punten[0].d)) + '</text><text x="' + (W - 8) + '" y="' + (H - 2) + '" font-size="11" fill="var(--mut)" text-anchor="end">laag ' + esc(f(lo)) + " · hoog " + esc(f(hi)) + (eenheid ? " " + eenheid : "") + "</text></svg>";
 }
 function hrGrafiek(a) {
