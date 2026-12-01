@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Austin Life</title>
 <meta name="description" content="Persoonlijke cockpit van Austin: vandaag, taken, agenda, werk, sport en beleggen">
-<meta name="theme-color" content="#0E1116">
+<meta name="theme-color" content="#060A13">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,13 +14,22 @@
 <link rel="manifest" href="manifest.webmanifest?v=omni1">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
 <style>
-:root{--bg:#0E1116;--card:#171B22;--ink:#ECEFF3;--mut:#8C96A3;--line:#252B34;--met:#1F242C;--met2:#2E3540;
-  --acc:#5FC4A0;--acc2:#16302A;--onacc:#0E1116;--work:#6E93F0;--work2:#1B2540;--priv:#B98AE6;--priv2:#2A1F38;
-  --sport:#F08A55;--sport2:#3A2318;--warn:#F28B6B;--warn2:#3A1E17;--gold:#E8C46A;--gold2:#3A3218;--tab:rgba(14,17,22,.92);color-scheme:dark}
-html.licht{--bg:#F3F4F6;--card:#FFFFFF;--ink:#14181F;--mut:#5F6B7A;--line:#E3E6EA;--met:#F0F2F5;--met2:#E2E6EB;
-  --acc:#1E8F6A;--acc2:#DDF3EA;--onacc:#FFFFFF;--work:#3559C7;--work2:#E3EAFB;--priv:#7D46B8;--priv2:#F0E6FA;
-  --sport:#C5571F;--sport2:#FBE7DC;--warn:#B8442A;--warn2:#FBE4DE;--gold:#8A6A12;--gold2:#F7EED3;--tab:rgba(255,255,255,.94);color-scheme:light}
+:root{--bg:#060A13;--card:#0C1322;--ink:#EAF1FF;--mut:#8696B4;--line:#18233B;--met:#111A2E;--met2:#1B2741;
+  --acc:#5CB3FF;--acc2:rgba(92,179,255,.13);--onacc:#FFFFFF;--work:#8AA8FF;--work2:#151F48;--priv:#C29BFF;--priv2:#231A40;
+  --sport:#FF9A62;--sport2:#33200F;--warn:#FF8A7A;--warn2:#3A1A1D;--gold:#F2CD6B;--gold2:#2E2714;--tab:rgba(7,11,21,.80);
+  --pos:#4ADE9B;--pos2:rgba(74,222,155,.12);
+  --grad:linear-gradient(135deg,#A8E2FF 0%,#5AA9FF 42%,#2B4FD8 100%);--gradtxt:linear-gradient(120deg,#FFFFFF 0%,#BFE6FF 45%,#6FB4FF 100%);
+  --glow:0 10px 28px -10px rgba(70,140,255,.65);--shade:0 1px 0 rgba(255,255,255,.045) inset,0 18px 40px -22px rgba(0,0,0,.85);color-scheme:dark}
+html.licht{--bg:#EEF3FB;--card:#FFFFFF;--ink:#0D1830;--mut:#5A6984;--line:#DEE6F2;--met:#F2F6FC;--met2:#E3EAF5;
+  --acc:#2563EB;--acc2:#E2ECFE;--onacc:#FFFFFF;--work:#3559C7;--work2:#E3EAFB;--priv:#7D46B8;--priv2:#F0E6FA;
+  --sport:#C5571F;--sport2:#FBE7DC;--warn:#B8442A;--warn2:#FBE4DE;--gold:#8A6A12;--gold2:#F7EED3;--tab:rgba(255,255,255,.86);
+  --pos:#14915C;--pos2:#DDF5EA;
+  --grad:linear-gradient(135deg,#6CC4FF 0%,#2F7BFF 45%,#1C3BB3 100%);--gradtxt:linear-gradient(120deg,#0D1830 0%,#1F4FCB 70%,#2F7BFF 100%);
+  --glow:0 10px 24px -12px rgba(37,99,235,.55);--shade:0 1px 2px rgba(13,24,48,.04),0 12px 30px -20px rgba(13,24,48,.25);color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 body{font-family:-apple-system,"SF Pro Text",Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh}
@@ -64,6 +73,7 @@ button.row{width:100%;background:none;border-left:0;border-right:0;border-bottom
 .ev .et{flex:1;min-width:0}.ev .et b{font-size:15px;font-weight:600;display:block}.ev .et span{font-size:13px;color:var(--mut);display:block;margin-top:2px;white-space:pre-line}
 button.ev{width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;cursor:pointer}
 .chev{color:var(--mut);align-self:center}
+.ev .et span.tag{display:inline-block;margin-top:3px}
 .ana p{font-size:15px;line-height:1.55;margin-bottom:10px}
 .spark{width:100%;height:84px;display:block}
 .empty{color:var(--mut);font-size:14px;line-height:1.5}
@@ -160,6 +170,57 @@ textarea.groot:focus{border-color:var(--acc)}
 .lijst{margin:8px 0 0 20px;font-size:14px;line-height:1.5;color:var(--mut)}
 .hulp p{font-size:14px;line-height:1.55;margin-bottom:10px}
 .herstel{margin-top:12px;background:var(--met);border-radius:14px;padding:12px}
+/* ---- design v3: donker met blauw verloop ---- */
+body{font-family:Inter,-apple-system,"SF Pro Text",system-ui,sans-serif;font-feature-settings:"cv11","ss01";background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(1100px 560px at 50% -260px,rgba(58,120,255,.30),transparent 62%),radial-gradient(700px 420px at 110% -80px,rgba(130,205,255,.12),transparent 60%)}
+html.licht body::before{background:radial-gradient(1100px 520px at 50% -260px,rgba(47,123,255,.16),transparent 62%)}
+h1,.brand,.big,.ch h2,.met .v,.hero b,.login h1,.sheet header b{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif}
+.brand{font-weight:800;letter-spacing:-.02em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font-weight:800;letter-spacing:-.03em;background:var(--gradtxt);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:2px}
+.sub{color:var(--mut)}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 38%),var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shade)}
+html.licht .card{background:var(--card)}
+.card:has(.big){position:relative;overflow:hidden;border-color:rgba(92,170,255,.28);
+  background:radial-gradient(420px 220px at 100% 0,rgba(80,150,255,.22),transparent 70%),radial-gradient(300px 200px at 0 100%,rgba(43,79,216,.18),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 40%),var(--card)}
+html.licht .card:has(.big){border-color:#C9DBFB;background:radial-gradient(420px 220px at 100% 0,rgba(47,123,255,.12),transparent 70%),var(--card)}
+.big{font-weight:800;letter-spacing:-.03em;background:var(--gradtxt);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ch h2{font-weight:700;letter-spacing:-.01em}
+.met{border-radius:16px}.card .met{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0)),var(--met);border:1px solid rgba(255,255,255,.03)}
+html.licht .card .met{background:var(--met);border-color:var(--line)}
+.met .v{font-weight:700;letter-spacing:-.02em}
+.row{border-top-color:var(--line)}
+.btn{background:var(--grad);color:#fff;box-shadow:var(--glow);font-weight:650;letter-spacing:.01em;transition:transform .12s ease,filter .12s ease}
+.btn:active{transform:scale(.985)}.btn:hover{filter:brightness(1.06)}
+.btn.btn2,.btn2{background:var(--met);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.btn.btn-out,.btn-out{background:transparent;box-shadow:none;border:1.5px solid var(--met2);color:var(--ink)}
+.btn.btn-weg,.btn-weg{background:transparent;box-shadow:none;color:var(--warn);border:1px solid var(--warn2)}
+.wd.on,.seg5 button.on,.ask button,.bub.u,.taak.klaar .vink{background:var(--grad);border-color:transparent;color:#fff}
+.wd.on{box-shadow:var(--glow)}.wd.on b{color:#fff}
+.seg{background:var(--met);border:1px solid var(--line)}
+.seg .on{background:linear-gradient(180deg,rgba(92,179,255,.22),rgba(92,179,255,.10));color:var(--ink);box-shadow:0 0 0 1px rgba(92,179,255,.35) inset}
+html.licht .seg .on{background:#fff;box-shadow:0 1px 3px rgba(13,24,48,.12),0 0 0 1px #C9DBFB inset}
+.bar{background:var(--met2)}.bar i{background:var(--grad)}
+.fab{background:var(--grad);color:#fff;box-shadow:0 12px 30px -8px rgba(60,130,255,.75),0 0 0 1px rgba(255,255,255,.12) inset}
+.tabbar{background:var(--tab);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-top:1px solid var(--line)}
+.tabbar a{position:relative;transition:color .15s ease}
+.tabbar a.on{color:var(--acc)}
+.tabbar a.on::before{content:"";position:absolute;top:-9px;left:50%;width:28px;height:3px;margin-left:-14px;border-radius:0 0 3px 3px;background:var(--grad);box-shadow:0 2px 12px rgba(80,160,255,.9)}
+.av{background:var(--grad);color:#fff;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px rgba(92,179,255,.45)}
+.oog{background:var(--met);border:1px solid var(--line)}
+.logo{background:var(--grad);color:#fff;box-shadow:var(--glow)}
+.field input,.field select,.field textarea,.selectknop,textarea.groot,.ask{border:1px solid var(--line)}
+.field input:focus,.field select:focus,.field textarea:focus,textarea.groot:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc2)}
+.chip.on,.opt.on{background:var(--acc2);border-color:var(--acc);color:var(--ink)}
+.chip.on{color:var(--acc)}
+.tag.t-a{background:var(--acc2);color:var(--acc)}
+.a-ok{background:var(--acc2);color:var(--ink)}.a-ok b{color:var(--acc)}
+.ch a,.lnk{color:var(--acc)}
+.pos{color:var(--pos)}
+.spark{overflow:visible}
+.toast{background:var(--grad);color:#fff;box-shadow:var(--glow)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:0s!important}}
 @media (min-width:900px){#app{max-width:680px}.sheet{max-width:680px}}
 </style>
 </head>
@@ -170,17 +231,17 @@ textarea.groot:focus{border-color:var(--acc)}
 <div id="sheet"></div>
 <script src="config.js"></script>
 <script src="vendor/supabase.js"></script>
-<script src="js/reken.js?v=2"></script>
-<script src="js/basis.js?v=2"></script>
-<script src="js/kaarten.js?v=2"></script>
-<script src="js/agenda.js?v=2"></script>
-<script src="js/taken.js?v=2"></script>
-<script src="js/werk.js?v=2"></script>
-<script src="js/vandaag.js?v=2"></script>
-<script src="js/sport.js?v=2"></script>
-<script src="js/beleggen.js?v=2"></script>
-<script src="js/week.js?v=2"></script>
-<script src="js/instellingen.js?v=2"></script>
-<script src="js/start.js?v=2"></script>
+<script src="js/reken.js?v=3"></script>
+<script src="js/basis.js?v=3"></script>
+<script src="js/kaarten.js?v=3"></script>
+<script src="js/agenda.js?v=3"></script>
+<script src="js/taken.js?v=3"></script>
+<script src="js/werk.js?v=3"></script>
+<script src="js/vandaag.js?v=3"></script>
+<script src="js/sport.js?v=3"></script>
+<script src="js/beleggen.js?v=3"></script>
+<script src="js/week.js?v=3"></script>
+<script src="js/instellingen.js?v=3"></script>
+<script src="js/start.js?v=3"></script>
 </body>
 </html>

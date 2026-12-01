@@ -29,7 +29,7 @@ function zetThema() {
   const t = store.get("thema", "donker");
   const licht = t === "licht" || (t === "systeem" && window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches);
   document.documentElement.classList.toggle("licht", licht);
-  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = licht ? "#F3F4F6" : "#0E1116";
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = licht ? "#EEF3FB" : "#060A13";
 }
 zetThema();
 if (window.matchMedia) matchMedia("(prefers-color-scheme: light)").addEventListener?.("change", zetThema);

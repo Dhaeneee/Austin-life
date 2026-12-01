@@ -51,6 +51,6 @@ function beleggenKort() {
   if (!s?.data) return '<p class="empty">Gekoppeld, maar nog geen stand opgehaald.</p>';
   const r = R.beleggingsResultaat(s, dat("saxoBoek", []), x);
   return '<div class="grid"><div class="met"><div class="l">Totale waarde</div><div class="v" style="font-size:19px">' + (s.data.munt === "EUR" ? (verberg() ? "€ •••" : "€ " + bedrag(s.data.totaal)) : bedrag(s.data.totaal, s.data.munt)) + "</div></div>" +
-    '<div class="met"><div class="l">Resultaat</div><div class="v" style="font-size:19px">' + (r.ok ? '<span style="color:' + (r.resultaat >= 0 ? "var(--acc)" : "var(--warn)") + '">' + (r.resultaat >= 0 ? "+€ " : "−€ ") + bedrag(Math.abs(r.resultaat)) + "</span>" : '<small>niet berekend</small>') + "</div></div></div>" +
+    '<div class="met"><div class="l">Resultaat</div><div class="v" style="font-size:19px">' + (r.ok ? '<span style="color:' + (r.resultaat >= 0 ? "var(--pos)" : "var(--warn)") + '">' + (r.resultaat >= 0 ? "+€ " : "−€ ") + bedrag(Math.abs(r.resultaat)) + "</span>" : '<small>niet berekend</small>') + "</div></div></div>" +
     '<p class="src">Uit Saxo' + (s.env !== "live" ? " (testomgeving, nepgeld)" : "") + ", opgehaald " + esc(sinds(s.opgehaald)) + ". Tik op 👁 om bedragen te verbergen.</p>";
 }
