@@ -6,6 +6,14 @@ if (top !== self) { document.body.textContent = ""; return; }             // noo
 const CFG = window.TD_CONFIG, sb = supabase.createClient(CFG.url, CFG.key), BASIS = new URL("./", location.href).href.split("#")[0];
 const $ = (i) => document.getElementById(i), zeg = (t) => { const m = $("m"); if (m) m.textContent = t || ""; };
 let uid = null, open = false;
+const VERSIE = "3";                                                  // gelijk aan versie.txt: een oude kopie in de browser ververst zichzelf
+async function nieuwste() {
+  try {
+    const v = (await (await fetch(BASIS + "versie.txt?" + Date.now(), { cache: "no-store" })).text()).trim(), q = new URLSearchParams(location.search).get("v");
+    if (/^\d+$/.test(v) && v !== VERSIE && q !== v) { location.replace(BASIS + "?v=" + v + location.hash); return false; }
+  } catch (_) { /* geen verbinding: gewoon verder */ }
+  return true;
+}
 
 /* ---------- versleuteling ---------- */
 const hex = (h) => new Uint8Array(h.match(/../g).map((x) => parseInt(x, 16)));
@@ -179,11 +187,11 @@ async function start(session) {
   try {
     if (!(await tweede())) { open = false; return; }
     const [n, k] = await Promise.all([haalAlles(), sb.from("hq_sleutel").select("sleutel").maybeSingle()]);
-    if (k.error) throw k.error; if (!k.data) { open = false; $("s").innerHTML = "<h1>Geen toegang</h1><p>Dit account hoort niet bij Austin HQ.</p>"; return; }
+    if (k.error) throw k.error; if (!k.data) { open = false; $("s").innerHTML = "<h1>Geen toegang</h1><p>Dit account hoort niet bij Austin HQ.</p><button id=\"o\">Met een ander account inloggen</button>"; $("o").onclick = async () => { await sb.auth.signOut(); login(); }; return; }
     n.forEach((v, p) => DOCS.set(p, v)); if (!DOCS.size) return inladen(k.data.sleutel); await openApp(k.data.sleutel);
   } catch (e) {
     console.error(e); open = false; $("s").innerHTML = '<h1>Geen verbinding</h1><p>Austin HQ kon je gegevens niet ophalen.</p><button id="o">Opnieuw proberen</button>'; $("o").onclick = () => location.reload();
   }
 }
-sb.auth.getSession().then(({ data }) => start(data.session)).catch(() => login());
+nieuwste().then((ok) => ok && sb.auth.getSession().then(({ data }) => start(data.session)).catch(() => login()));
 })();
