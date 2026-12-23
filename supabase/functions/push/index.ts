@@ -122,6 +122,9 @@ Deno.serve(async (req) => {
     if (!user) return json({ error: "niet_ingelogd" }, 401);
     const body = await req.json().catch(() => ({}));
     if (path === "subscribe" && req.method === "POST") {
+      // enkel na de code van 6 cijfers (aal2): zo kan niemand met alleen het wachtwoord meldingen ontvangen. Het token is hierboven al gecontroleerd.
+      let aal = ""; try { aal = JSON.parse(new TextDecoder().decode(unb64u((req.headers.get("Authorization") ?? "").split(".")[1] ?? ""))).aal; } catch { /* geen geldig token */ }
+      if (aal !== "aal2") return json({ error: "code_nodig" }, 403);
       const endpoint = String(body?.endpoint ?? ""), p256dh = String(body?.keys?.p256dh ?? ""), auth = String(body?.keys?.auth ?? "");
       let good = okEndpoint(endpoint);
       try { good = good && unb64u(p256dh).length === 65 && unb64u(auth).length === 16; } catch { good = false; }

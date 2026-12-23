@@ -2,6 +2,7 @@
    In deze map staat geen enkel gegeven van klanten of de zaak. app.bin is versleuteld; de sleutel krijgt enkel de ingelogde eigenaar. */
 (() => {
 "use strict";
+if (top !== self) { document.body.textContent = ""; return; }             // nooit in een kader van een andere site
 const CFG = window.TD_CONFIG, sb = supabase.createClient(CFG.url, CFG.key), BASIS = new URL("./", location.href).href.split("#")[0];
 const $ = (i) => document.getElementById(i), zeg = (t) => { const m = $("m"); if (m) m.textContent = t || ""; };
 let uid = null, open = false;
@@ -150,10 +151,33 @@ function inladen(sleutel) {
     } catch (e) { console.error(e); zeg("Overzetten lukte niet helemaal. Kies het bestand nog eens."); $("b").value = ""; }
   };
 }
+/* tweede slot: een code van 6 cijfers. De database geeft zonder die code niets vrij. */
+async function tweede() {
+  const { data: a, error } = await sb.auth.mfa.getAuthenticatorAssuranceLevel(); if (error) throw error;
+  if (a.currentLevel === "aal2") return true;
+  const { data: l, error: e2 } = await sb.auth.mfa.listFactors(); if (e2) throw e2;
+  const f = l.totp.find((x) => x.status === "verified"); if (f) { codeVraag(f.id, "<h1>Je code</h1><p>Open <b>Wachtwoorden</b> op je iPhone en typ de 6 cijfers van Austin HQ.</p>"); return false; }
+  for (const x of l.all || []) if (x.status !== "verified") await sb.auth.mfa.unenroll({ factorId: x.id });
+  const { data: n, error: e3 } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Austin HQ", issuer: "Austin HQ" }); if (e3) throw e3;
+  codeVraag(n.id, '<h1>Tweede slot instellen</h1><p>Zo komt niemand binnen met enkel je wachtwoord. Dit doe je één keer.</p><p><b>1.</b> Op je iPhone: tik op de knop en kies je login voor Austin HQ.</p><a class="kn" id="ot">Open in Wachtwoorden</a><details><summary>Op een pc, of werkt de knop niet?</summary><img id="qr" alt="QR-code om te scannen met je iPhone"><p>Scan dit met de camera van je iPhone, of kopieer de sleutel naar Wachtwoorden (Stel code in).</p><button type="button" class="stil" id="ks">Kopieer de sleutel</button></details><p><b>2.</b> Typ de 6 cijfers die je dan ziet.</p>');
+  $("ot").href = n.totp.uri; $("qr").src = n.totp.qr_code; $("ks").onclick = async () => { try { await navigator.clipboard.writeText(n.totp.secret); zeg("Sleutel gekopieerd. Deel hem met niemand."); } catch (_) { zeg("Kopiëren lukte niet."); } };
+  return false;
+}
+function codeVraag(id, kop) {
+  $("s").innerHTML = kop + '<form id="f"><label>Code van 6 cijfers<input type="text" id="c" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]*" maxlength="7" required></label><button id="g">Openen</button></form><button class="stil" id="v">Met een ander account inloggen</button>';
+  $("f").onsubmit = async (ev) => {
+    ev.preventDefault(); $("g").disabled = true; zeg("");
+    const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: id, code: $("c").value.replace(/\D/g, "") });
+    if (error) { zeg(error.status >= 500 || !error.status ? "Geen verbinding. Probeer opnieuw." : "Die code klopt niet. Neem de code die er nu staat."); $("g").disabled = false; $("c").select(); return; }
+    start((await sb.auth.getSession()).data.session);
+  };
+  $("v").onclick = async () => { await sb.auth.signOut(); zeg(""); login(); };
+}
 async function start(session) {
   if (!session) return login(); if (open) return; open = true; uid = session.user.id;
   $("s").innerHTML = "<h1>Austin HQ</h1><p>Even laden…</p>"; zeg("");
   try {
+    if (!(await tweede())) { open = false; return; }
     const [n, k] = await Promise.all([haalAlles(), sb.from("hq_sleutel").select("sleutel").maybeSingle()]);
     if (k.error) throw k.error; if (!k.data) { open = false; $("s").innerHTML = "<h1>Geen toegang</h1><p>Dit account hoort niet bij Austin HQ.</p>"; return; }
     n.forEach((v, p) => DOCS.set(p, v)); if (!DOCS.size) return inladen(k.data.sleutel); await openApp(k.data.sleutel);
