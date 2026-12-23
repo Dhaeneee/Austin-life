@@ -3,8 +3,8 @@
 //   POST /push/subscribe    (ingelogd)      -> dit toestel inschrijven en een bevestiging sturen
 //   POST /push/unsubscribe  (ingelogd)      -> dit toestel uitschrijven
 //   POST /push/test         (ingelogd)      -> testmelding naar al je toestellen
-//   POST /push/event        (database)      -> enkel: nieuwe training binnen (met de sleutel uit de Vault)
-// Austin wil enkel een melding bij een nieuwe training, met de analyse. Andere gebeurtenissen worden genegeerd.
+//   POST /push/event        (database)      -> nieuwe training of seintje van Austin HQ (met de sleutel uit de Vault)
+// Meldingen: een nieuwe training (met de analyse) en korte seintjes van Austin HQ (tabel hq_melding). De rest wordt genegeerd.
 // Deploy zonder JWT-controle.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { newVapid, okEndpoint, sendPush, unb64u, type Sub, type Vapid } from "./webpush.ts";
@@ -85,6 +85,13 @@ export function actLine(s: any): string | null {
 
 // deno-lint-ignore no-explicit-any
 export async function onEvent(e: any) {
+  if (e?.type === "melding" && typeof e.user_id === "string" && typeof e.id === "string") {   // Austin HQ: korte melding uit hq_melding
+    const { data: m } = await db.from("hq_melding").select("titel,tekst,scherm").eq("user_id", e.user_id).eq("id", e.id).maybeSingle();
+    if (!m) return { skip: "weg" };
+    const sent = await toUser(e.user_id, { title: trunc(m.titel, 60), body: trunc(m.tekst, 170), url: "#" + m.scherm, tag: "hq-" + e.id });
+    await db.from("hq_melding").update({ verstuurd: sent }).eq("id", e.id);
+    return { sent };
+  }
   if (e?.type !== "activity" || typeof e.user_id !== "string" || typeof e.ref !== "string") return { skip: "enkel trainingen" };
   const { data: r } = await db.from("garmin_data").select("data,day").eq("user_id", e.user_id).eq("kind", "activity").eq("ref", e.ref).maybeSingle();
   const s = r?.data?.summary ?? {}, start = Number(s.startTimeInSeconds ?? 0);
@@ -122,7 +129,7 @@ Deno.serve(async (req) => {
       const ua = typeof body?.ua === "string" ? body.ua.slice(0, 60) : null;
       const { error } = await db.from("push_subs").upsert({ endpoint, user_id: user.id, p256dh, auth, ua, fails: 0 });
       if (error) { console.error("subscribe", error.message); return json({ error: "fout" }, 500); }
-      const sent = await deliver([{ endpoint, p256dh, auth, fails: 0 }], { title: "Meldingen staan aan", body: "Je krijgt enkel een melding als er een nieuwe training binnen is, met de analyse erbij.", url: "#instellingen", tag: "welkom" });
+      const sent = await deliver([{ endpoint, p256dh, auth, fails: 0 }], { title: "Meldingen staan aan", body: "Je krijgt een seintje bij iets nieuws.", url: "#home", tag: "welkom" });
       return json({ ok: true, sent });
     }
     if (path === "unsubscribe" && req.method === "POST") {

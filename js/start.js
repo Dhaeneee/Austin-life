@@ -156,7 +156,9 @@ document.addEventListener("submit", async (e) => {
   const r = await sb.auth.signInWithPassword({ email: $("auMail").value.trim(), password: $("auPw").value });
   if (r.error) { const t = String(r.error.message || ""); msg.textContent = /Invalid login/i.test(t) ? "E-mail of wachtwoord klopt niet." : /confirm/i.test(t) ? "Bevestig eerst je e-mailadres via de mail die je kreeg." : "Dat lukte niet: " + t; go.disabled = false; }
 });
+let PWHERSTEL = /(^|[#&])type=recovery(&|$)/.test(location.hash); // via de herstelmail: eerst een nieuw wachtwoord kiezen
 async function nieuwWachtwoord() {
+  PWHERSTEL = true; S.geladen = false;
   $("tabbar").classList.add("hide"); $("fab").classList.add("hide");
   $("app").innerHTML = '<div class="login"><div class="logo">AL</div><h1>Nieuw wachtwoord</h1><div class="card"><form id="pwForm"><label class="field"><span>Nieuw wachtwoord</span><input id="pwNieuw" type="password" minlength="8" required autocomplete="new-password"></label><button class="btn">Bewaren</button></form><p class="msg" id="pwMsg"></p></div></div>';
   $("pwForm").addEventListener("submit", async (e) => { e.preventDefault(); const { error } = await sb.auth.updateUser({ password: $("pwNieuw").value }); if (error) $("pwMsg").textContent = "Dat lukte niet: " + error.message; else { $("pwMsg").textContent = "Bewaard."; setTimeout(() => location.replace(location.pathname), 800); } });
@@ -164,6 +166,7 @@ async function nieuwWachtwoord() {
 
 /* ================= start ================= */
 function start(session) {
+  if (PWHERSTEL && session) { if (!$("pwForm")) nieuwWachtwoord(); return; }
   if (!session) { S.user = null; S.geladen = false; schermLogin(); return; }
   if (S.user && S.user.id === session.user.id && S.geladen) return;
   S.user = session.user;
