@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://lqxcqibqkacctmdqghru.supabase.co wss://lqxcqibqkacctmdqghru.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Austin HQ</title>
 <meta name="theme-color" content="#0f3a32">
 <meta name="robots" content="noindex">
@@ -17,13 +17,14 @@
 <link rel="icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box;margin:0}
+html{overflow-x:clip;overscroll-behavior-x:none}
 body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#0f3a32;color:#fff;font:16px/1.5 -apple-system,system-ui,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 main{width:100%;max-width:360px}
 .lg{width:76px;height:76px;border-radius:19px;display:block;margin:0 0 22px;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
 h1{font-size:30px;line-height:1.15;font-weight:650;letter-spacing:-.02em}
 p{margin-top:8px;color:#c9dcd6}
 label{display:block;margin-top:16px;font-size:14px;color:#c9dcd6}
-input{width:100%;margin-top:6px;padding:13px 14px;border:1px solid rgba(255,255,255,.22);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font:inherit}
+input{width:100%;margin-top:6px;padding:13px 14px;border:1px solid rgba(255,255,255,.22);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:16px}
 button,.kn{display:block;width:100%;margin-top:18px;padding:14px;border:0;border-radius:12px;background:#ec7f42;color:#1d0d04;font:inherit;font-weight:650;text-align:center;cursor:pointer}
 button.stil{background:none;color:#c9dcd6;font-weight:500;padding:10px;margin-top:6px}
 button:disabled{opacity:.6}
@@ -37,6 +38,6 @@ a.kn{text-decoration:none}details{margin-top:12px;color:#c9dcd6}summary{padding:
 <main><img class="lg" src="icon-192.png" alt=""><div id="s"><h1>Austin HQ</h1><p>Even laden…</p></div><p id="m" role="status"></p></main>
 <script src="../config.js"></script>
 <script src="../vendor/supabase.js"></script>
-<script src="hq.js?v=3"></script>
+<script src="hq.js?v=4"></script>
 </body>
 </html>
