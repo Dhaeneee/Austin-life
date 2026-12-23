@@ -6,7 +6,7 @@ if (top !== self) { document.body.textContent = ""; return; }             // noo
 const CFG = window.TD_CONFIG, sb = supabase.createClient(CFG.url, CFG.key), BASIS = new URL("./", location.href).href.split("#")[0];
 const $ = (i) => document.getElementById(i), zeg = (t) => { const m = $("m"); if (m) m.textContent = t || ""; };
 let uid = null, open = false;
-const VERSIE = "4";                                                  // gelijk aan versie.txt: een oude kopie in de browser ververst zichzelf
+const VERSIE = "5";                                                  // gelijk aan versie.txt: een oude kopie in de browser ververst zichzelf
 async function nieuwste() {
   try {
     const v = (await (await fetch(BASIS + "versie.txt?" + Date.now(), { cache: "no-store" })).text()).trim(), q = new URLSearchParams(location.search).get("v");

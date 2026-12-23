@@ -1,0 +1,2 @@
+-- Gereedschap voor de agents (schema hq, niet bereikbaar via de API): hq.lees, hq.schrijf, hq.stempel, hq.meld en hq.factuurdag (pg_cron, ma en vr).
+-- Toegepast als migraties hq_agent_gereedschap en hq_factuurdag.
