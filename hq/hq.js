@@ -6,7 +6,7 @@ if (top !== self) { document.body.textContent = ""; return; }             // noo
 const CFG = window.TD_CONFIG, sb = supabase.createClient(CFG.url, CFG.key), BASIS = new URL("./", location.href).href.split("#")[0];
 const $ = (i) => document.getElementById(i), zeg = (t) => { const m = $("m"); if (m) m.textContent = t || ""; };
 let uid = null, open = false;
-const VERSIE = "6";                                                  // gelijk aan versie.txt: een oude kopie in de browser ververst zichzelf
+const VERSIE = "7";                                                  // gelijk aan versie.txt: een oude kopie in de browser ververst zichzelf
 async function nieuwste() {
   try {
     const v = (await (await fetch(BASIS + "versie.txt?" + Date.now(), { cache: "no-store" })).text()).trim(), q = new URLSearchParams(location.search).get("v");
@@ -159,25 +159,28 @@ async function garmin(vers) {
   gTijd = Date.now();
   gBel = (async () => {
     const [a, b] = await Promise.all([
-      sb.from("garmin_data").select("day,s:data->summary").eq("user_id", uid).eq("kind", "activity").order("day", { ascending: false }).limit(30),
+      sb.from("garmin_data").select("day,s:data->summary").eq("user_id", uid).eq("kind", "activity").order("day", { ascending: false }).limit(60),
       sb.from("garmin_data").select("kind,day,data").eq("user_id", uid).neq("kind", "activity").gte("day", dagNu(-42)).order("day").limit(1000)]);
     if (a.error || b.error) throw a.error || b.error;
     const k = (n, f) => new Map(b.data.filter((r) => r.kind === n && f(r.data) != null).map((r) => [r.day, f(r.data)]));
     const rust = k("daily", (d) => d.restingHeartRateInBeatsPerMinute), hrv = k("hrv", (d) => d.lastNightAvg), bb = k("stress", (d) => d.bbLast), bm = k("stress", (d) => d.bbMax), vo = k("metrics", (d) => d.vo2Max), sl = k("sleep", (d) => d.durationInSeconds), sc = k("sleep", (d) => d.overallSleepScore?.value);
     const nu = dagNu(), week = Array.from({ length: 7 }, (_, i) => dagNu(i - 6)), van7 = (m) => week.filter((d) => m.has(d)).map((d) => m.get(d));
     const laatst = [...rust.keys(), ...bb.keys(), ...sl.keys()].sort().pop() || null, extra = DOCS.get("sport/garmin") || {}, vers3 = extra.datum && extra.datum >= dagNu(-3);
+    const rk = (m) => [...m].filter(([d]) => d >= dagNu(-28)).map(([d, v]) => ({ d, v }));
     const h7 = gem(van7(hrv)), hA = [...hrv.values()], hG = gem(hA), hS = hA.length > 9 ? Math.sqrt(gem(hA.map((x) => (x - hG) ** 2))) : null;
-    const ready = { date: nu, oud: laatst && laatst < nu ? laatst : null, body_battery: { now: bb.get(nu) ?? null, max: bm.get(nu) ?? null }, resting_hr: { today: rust.get(nu) ?? null, seven_day_avg: rond(gem(van7(rust))) },
-      hrv: { weekly_avg_ms: rond(h7), status: h7 == null || !hS ? null : h7 < hG - hS ? "low" : "balanced" }, vo2max: [...vo.values()].pop() ?? null, training_status: vers3 ? extra.training_status || {} : {}, load_focus: vers3 ? extra.load_focus || {} : {}, credit: "Garmin Forerunner 255" };
+    const ready = { date: nu, oud: laatst && laatst < nu ? laatst : null, body_battery: { now: bb.get(nu) ?? null, max: bm.get(nu) ?? null }, resting_hr: { today: rust.get(nu) ?? null, seven_day_avg: rond(gem(van7(rust))), basis: rond(gem([...rust.values()])) },
+      reeks: { hrv: rk(hrv), rust: rk(rust) },
+      hrv: { vannacht: hrv.get(nu) ?? null, basis: rond(hG), weekly_avg_ms: rond(h7), status: h7 == null || !hS ? null : h7 < hG - hS ? "low" : "balanced" }, vo2max: [...vo.values()].pop() ?? null, training_status: vers3 ? extra.training_status || {} : {}, load_focus: vers3 ? extra.load_focus || {} : {}, credit: "Garmin Forerunner 255" };
     const st = new Map((extra.stappen || []).map((x) => [x.date, x.steps]));
-    return { get_readiness: ready, get_activities: { activities: a.data.filter((r) => r.s).map(training).sort((x, y) => (x.start_local < y.start_local ? 1 : -1)).slice(0, 20), credit: "Garmin Forerunner 255" },
+    return { get_readiness: ready, get_activities: { activities: a.data.filter((r) => r.s).map(training).sort((x, y) => (x.start_local < y.start_local ? 1 : -1)).slice(0, 40), credit: "Garmin Forerunner 255" },
       get_daily_summary: { rows: week.filter((d) => st.has(d)).map((d) => ({ date: d, steps: st.get(d) })) }, get_sleep_data: { rows: week.map((d) => (sl.has(d) ? { date: d, sleep_hours: rond(sl.get(d) / 3600, 2), score: sc.get(d) ?? null } : { date: d, missing: "geen gegevens" })) } };
   })();
   gBel.catch(() => { gBel = null; }); return gBel;
 }
 const KIJK = new Set();
 const HQMCP = Object.freeze({
-  callTool: async (s, t) => { if (s !== GS) throw GEEN; return { payload: (await garmin())[t] }; },
+  callTool: async (s, t, i) => { if (s !== GS) throw GEEN;
+    if (t === "training_detail") { const { data, error } = await sb.from("garmin_data").select("st:data->st").eq("user_id", uid).eq("kind", "activity").eq("ref", String(i?.id)).maybeSingle(); if (error) throw { code: "upstream_error" }; return { payload: data || {} }; } return { payload: (await garmin())[t] }; },
   invalidate: async () => { gBel = null; },
   watchTool: (s, t, i, cb) => {
     const f = async () => { if (s !== GS) return cb({ type: "error", error: GEEN }); try { cb({ type: "data", result: { payload: (await garmin())[t], cache: { storedAt: gTijd } } }); } catch (e) { console.warn(e); cb({ type: "error", error: { code: "upstream_error" } }); } };
