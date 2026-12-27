@@ -6,7 +6,7 @@ if (top !== self) { document.body.textContent = ""; return; }             // noo
 const CFG = window.TD_CONFIG, sb = supabase.createClient(CFG.url, CFG.key), BASIS = new URL("./", location.href).href.split("#")[0];
 const $ = (i) => document.getElementById(i), zeg = (t) => { const m = $("m"); if (m) m.textContent = t || ""; };
 let uid = null, open = false;
-const VERSIE = "17";                                                  // gelijk aan versie.txt: een oude kopie in de browser ververst zichzelf
+const VERSIE = "18";                                                  // gelijk aan versie.txt: een oude kopie in de browser ververst zichzelf
 async function nieuwste() {
   try {
     const v = (await (await fetch(BASIS + "versie.txt?" + Date.now(), { cache: "no-store" })).text()).trim(), q = new URLSearchParams(location.search).get("v");
@@ -204,6 +204,18 @@ window.HQ_PLOEG = Object.freeze({
     await pl(sb.from("ploeg_lid").update({ code_hash: h, code_tot: new Date(Date.now() + 14 * 864e5).toISOString() }).eq("id", lid)); return c.slice(0, 5) + "-" + c.slice(5);
   },
   afsluiten: (lid) => pl(sb.from("ploeg_toestel").delete().eq("lid", lid)),
+});
+/* ---------- diensten op de server: koersen, agenda van de gsm, coach (altijd met de code van 6 cijfers) ---------- */
+async function dienst(pad, body) {
+  const { data: { session } } = await sb.auth.getSession(); if (!session) throw { code: "niet_ingelogd" };
+  const r = await fetch(CFG.url + "/functions/v1/" + pad, { method: "POST", headers: { apikey: CFG.key, Authorization: "Bearer " + session.access_token, "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw { code: j.error || "fout" }; return j;
+}
+window.HQ_DIENST = Object.freeze({
+  koers: (stap) => pl(sb.rpc("hq_koersen_nu", { stap })), vers: ververs,
+  coach: (b) => dienst("coach", b), agenda: (b) => dienst("agenda", b), agTest: (url) => dienst("agenda/test", { url }),
+  agLijst: () => pl(sb.from("agenda_bron").select("id,naam,actief").order("created_at")),
+  agBewaar: (url, naam) => pl(sb.from("agenda_bron").insert({ url, naam, soort: "prive" })), agWeg: (id) => pl(sb.from("agenda_bron").delete().eq("id", id)),
 });
 window.claude = Object.freeze({ use: async (n) => (n === "db" ? HQDB : n === "mcp" ? HQMCP : null) });
 
