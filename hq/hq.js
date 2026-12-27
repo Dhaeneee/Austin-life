@@ -6,7 +6,7 @@ if (top !== self) { document.body.textContent = ""; return; }             // noo
 const CFG = window.TD_CONFIG, sb = supabase.createClient(CFG.url, CFG.key), BASIS = new URL("./", location.href).href.split("#")[0];
 const $ = (i) => document.getElementById(i), zeg = (t) => { const m = $("m"); if (m) m.textContent = t || ""; };
 let uid = null, open = false;
-const VERSIE = "12";                                                  // gelijk aan versie.txt: een oude kopie in de browser ververst zichzelf
+const VERSIE = "13";                                                  // gelijk aan versie.txt: een oude kopie in de browser ververst zichzelf
 async function nieuwste() {
   try {
     const v = (await (await fetch(BASIS + "versie.txt?" + Date.now(), { cache: "no-store" })).text()).trim(), q = new URLSearchParams(location.search).get("v");
@@ -188,6 +188,23 @@ const HQMCP = Object.freeze({
   },
 });
 const gVers = () => { if (document.visibilityState === "visible" && Date.now() - gTijd > 5 * 60e3) { gBel = null; KIJK.forEach((f) => f()); } };
+/* ---------- ploeg-app (onderaannemers): alleen planning en uren gaan over en weer ---------- */
+const pl = async (q) => { const { data, error } = await q; if (error) throw error; return data; };
+window.HQ_PLOEG = Object.freeze({
+  link: new URL("../ploeg/", BASIS).href,
+  laden: async (van) => { const [leden, toestellen, uren] = await Promise.all([pl(sb.from("ploeg_lid").select("id,naam,actief,code_tot").order("naam")), pl(sb.from("ploeg_toestel").select("lid,laatst")), pl(sb.from("ploeg_uren").select("*").gte("datum", van).order("datum"))]); return { leden, toestellen, uren }; },
+  planning: async (lid, van, tot, rijen) => {
+    const had = await pl(sb.from("ploeg_beurt").select("id").eq("lid", lid).gte("datum", van).lte("datum", tot)), ids = new Set(rijen.map((r) => r.id)), weg = had.map((r) => r.id).filter((x) => !ids.has(x));
+    if (rijen.length) await pl(sb.from("ploeg_beurt").upsert(rijen.map((r) => ({ ...r, lid, bijgewerkt: new Date().toISOString() }))));
+    for (let i = 0; i < weg.length; i += 50) await pl(sb.from("ploeg_beurt").delete().eq("lid", lid).in("id", weg.slice(i, i + 50)));
+  },
+  code: async (lid) => {
+    const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", c = [...crypto.getRandomValues(new Uint8Array(10))].map((x) => A[x % 32]).join("");
+    const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(c)))].map((x) => x.toString(16).padStart(2, "0")).join("");
+    await pl(sb.from("ploeg_lid").update({ code_hash: h, code_tot: new Date(Date.now() + 14 * 864e5).toISOString() }).eq("id", lid)); return c.slice(0, 5) + "-" + c.slice(5);
+  },
+  afsluiten: (lid) => pl(sb.from("ploeg_toestel").delete().eq("lid", lid)),
+});
 window.claude = Object.freeze({ use: async (n) => (n === "db" ? HQDB : n === "mcp" ? HQMCP : null) });
 
 /* ---------- schermen vóór de app ---------- */
